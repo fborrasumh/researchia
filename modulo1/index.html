@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 1 · Fundamentos · ResearchIA</title>
+<meta name="claude:search" content="Primer módulo de un curso sobre modelos de lenguaje para investigar: embeddings, tokenización, atención, predicción del siguiente token, leyes de escala y coste de contexto. Página con barra lateral, demos interactivas que se pueden tocar y preguntas para pensar. Parecido a un capítulo de libro de texto interactivo.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/curso.css">
+</head>
+<body style="--c:var(--m1)">
+<header class="hero mh"><div class="in">
+  <div class="crumb"><a href="../index.html">ResearchIA</a> › Módulo 1 de 5</div>
+  <h1>Fundamentos</h1>
+  <p class="sub">Antes de confiar en un modelo de lenguaje para investigar, conviene saber qué hace por dentro: convertir palabras en números, trocear el texto, mirar el contexto y adivinar la siguiente pieza.</p>
+  <div class="ctas"><a class="cta" href="#significado">Empezar <i class="ti ti-arrow-down" aria-hidden="true"></i></a><a class="cta ghost" href="#apps">Apps del módulo</a></div>
+</div></header>
+<nav class="top" id="nav" aria-label="Módulos"></nav>
+
+<div class="layout">
+<aside class="side" id="side" aria-label="Índice del módulo"></aside>
+<div class="content">
+
+<section id="intro">
+  <p>Un modelo de lenguaje no «entiende» como una persona ni consulta una base de datos: calcula, a partir de todo el texto que lleva escrito, qué fragmento es más probable que venga después. De esa idea tan simple salen la redacción fluida, las traducciones y también los errores más peligrosos para un investigador, como las citas inventadas.</p>
+  <p>En este módulo abrimos la caja por capas. No hace falta programar: cada idea viene con una demo que puedes tocar y con apps donde verás el mismo mecanismo a escala real.</p>
+  <h3>Al terminar este módulo podrás</h3>
+  <div class="objs">
+    <div class="obj"><span class="n">1</span><p>Explicar qué es un embedding y por qué la similitud entre vectores sirve para medir parecido de significado.</p></div>
+    <div class="obj"><span class="n">2</span><p>Describir cómo se trocea el texto en tokens y qué consecuencias tiene para tu idioma y tu vocabulario técnico.</p></div>
+    <div class="obj"><span class="n">3</span><p>Entender la atención como el mecanismo que resuelve el significado de una palabra según su contexto.</p></div>
+    <div class="obj"><span class="n">4</span><p>Relacionar la predicción del siguiente token y la temperatura con la variabilidad de las respuestas.</p></div>
+    <div class="obj"><span class="n">5</span><p>Situar las leyes de escala y los datos de entrenamiento en el debate sobre lo que los modelos saben hacer.</p></div>
+    <div class="obj"><span class="n">6</span><p>Estimar cuántos tokens ocupa tu corpus, si cabe en el contexto y cuánto costará procesarlo.</p></div>
+  </div>
+</section>
+
+<section id="significado">
+  <h2><span class="sn">1.1</span>Representar el significado</h2>
+  <p>Durante décadas el texto se analizó como una <b>bolsa de palabras</b>: se cuenta cuántas veces aparece cada término y se ignora el orden. Funciona sorprendentemente bien para clasificar documentos, pero no sabe que «médico» y «facultativo» significan casi lo mismo.</p>
+  <p>Los <b>embeddings</b> resuelven ese problema colocando cada palabra (o frase, o documento) como un punto en un espacio de cientos de dimensiones. Palabras que aparecen en contextos parecidos acaban cerca. Para medir esa cercanía se usa la <b>similitud del coseno</b>: el coseno del ángulo entre dos vectores, que vale 1 si apuntan en la misma dirección y 0 si no tienen nada en común.</p>
+  <div class="wid" id="w-sim">
+    <div class="wt"><i class="ti ti-vector" aria-hidden="true"></i>Demo · Vecinos semánticos</div>
+    <div class="wd">Vectores de juguete de cuatro dimensiones (salud, derecho, biología, persona). Los reales tienen cientos o miles, pero el cálculo es el mismo. Elige una palabra.</div>
+    <div id="sim-words"></div>
+    <div class="bars" id="sim-bars" style="margin-top:12px"></div>
+  </div>
+  <div class="apply"><b>Aplicación en investigación</b>Los embeddings permiten agrupar respuestas abiertas de una encuesta, detectar artículos duplicados en una revisión, buscar documentos por significado y no por palabra exacta, o medir cómo cambia el uso de un término a lo largo del tiempo. Estudios en ciencias sociales los han usado incluso para rastrear estereotipos de género en un siglo de textos.</div>
+  <div class="think"><b><i class="ti ti-bulb" aria-hidden="true"></i>Para y piensa</b>
+    <p>Si los embeddings aprenden de cómo se usan las palabras en textos reales, ¿qué pasará con los sesgos que haya en esos textos?</p>
+    <details><summary>Ver una respuesta</summary><p>Los heredan. Si en el corpus «enfermera» aparece casi siempre con pronombres femeninos, su vector quedará más cerca de «mujer» que de «hombre». Eso es un problema cuando usas el modelo para clasificar, pero también una oportunidad: medir esas distancias es una forma de estudiar los sesgos de una sociedad o de una literatura científica.</p></details>
+  </div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Jurafsky y Martin, <a href="https://web.stanford.edu/~jurafsky/slp3/">Speech and Language Processing</a>, capítulo sobre semántica vectorial y embeddings.</li>
+    <li>Mikolov et al. (2013), <a href="https://arxiv.org/abs/1301.3781">Efficient Estimation of Word Representations in Vector Space</a> (word2vec).</li>
+    <li>Garg et al. (2018), <a href="https://doi.org/10.1073/pnas.1720347115">Word embeddings quantify 100 years of gender and ethnic stereotypes</a>, PNAS.</li>
+  </ul></div>
+</section>
+
+<section id="tokenizacion">
+  <h2><span class="sn">1.2</span>Tokenización</h2>
+  <p>Un modelo no ve letras ni palabras, sino <b>tokens</b>: fragmentos de texto de un vocabulario fijo, normalmente de 50.000 a 200.000 piezas. El método más extendido es <b>Byte-Pair Encoding (BPE)</b>: se empieza con caracteres sueltos y se van fusionando las parejas que más se repiten en el corpus de entrenamiento hasta llenar el vocabulario.</p>
+  <p>Consecuencia directa: las palabras frecuentes en inglés suelen ser un único token, mientras que un término técnico en español o una palabra en euskera pueden partirse en cuatro o cinco. Eso significa más coste, menos contexto disponible y, a veces, peor rendimiento en tu idioma.</p>
+  <div class="wid" id="w-bpe">
+    <div class="wt"><i class="ti ti-cut" aria-hidden="true"></i>Demo · BPE paso a paso</div>
+    <div class="wd">Escribe un texto. El algoritmo aprende fusiones sobre ese mismo texto; mueve el control para ver cómo los caracteres se van uniendo en tokens.</div>
+    <label for="bpe-in">Texto</label>
+    <textarea id="bpe-in">la paciente presenta hipertensión arterial; la hipertensión arterial del paciente se controla con la pauta habitual</textarea>
+    <label for="bpe-k" style="margin-top:10px">Fusiones aprendidas: <b id="bpe-kv">0</b></label>
+    <input type="range" id="bpe-k" min="0" max="60" value="0">
+    <div class="kv" style="margin:8px 0"><div>Tokens<b id="bpe-n">0</b></div><div>Caracteres<b id="bpe-c">0</b></div><div>Caracteres por token<b id="bpe-r">0</b></div><div>Última fusión<b id="bpe-last" style="font-size:1rem">—</b></div></div>
+    <div class="out" id="bpe-out" aria-live="polite"></div>
+  </div>
+  <div class="think"><b><i class="ti ti-bulb" aria-hidden="true"></i>Para y piensa</b>
+    <p>¿Por qué un modelo puede fallar al contar las letras «r» de «ferrocarril» aunque escriba la palabra perfectamente?</p>
+    <details><summary>Ver una respuesta</summary><p>Porque nunca ve la palabra letra a letra: ve dos o tres tokens como «fer», «roc», «arril». Contar letras exige información que se perdió al tokenizar. Lo mismo ocurre con números largos, que se trocean de forma irregular, y explica por qué conviene que el cálculo lo haga código y no el modelo.</p></details>
+  </div>
+  <div class="key"><b>Idea clave</b>El token es la unidad de todo: del precio, del límite de contexto y de lo que el modelo puede «ver». Textos en idiomas distintos del inglés y con vocabulario técnico gastan más tokens por palabra.</div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Sennrich et al. (2016), <a href="https://arxiv.org/abs/1508.07909">Neural Machine Translation of Rare Words with Subword Units</a>.</li>
+    <li>Petrov et al. (2023), <a href="https://arxiv.org/abs/2305.15425">Language Model Tokenizers Introduce Unfairness Between Languages</a>.</li>
+    <li><a href="https://tiktokenizer.vercel.app/">Tiktokenizer</a>: prueba cómo trocean tu texto los tokenizadores reales.</li>
+  </ul></div>
+</section>
+
+<section id="transformer">
+  <h2><span class="sn">1.3</span>El Transformer</h2>
+  <p>Un embedding fijo da el mismo vector a «banco» en «me senté en el banco» y en «el banco subió los tipos». La arquitectura <b>Transformer</b> soluciona esa polisemia con la <b>autoatención</b>: cada token mira a todos los demás, decide cuánto le importa cada uno y actualiza su propia representación mezclando la información de los relevantes.</p>
+  <p>Esa operación se repite en decenas de capas y en varias «cabezas» en paralelo, cada una especializada en un tipo de relación (sintaxis, correferencia, tema). Hay dos familias: los modelos <b>codificadores</b> (como BERT), que leen el texto entero y son buenos clasificando, y los <b>decodificadores</b> (como GPT, Gemini o Claude), que solo miran hacia atrás y generan texto.</p>
+  <div class="wid" id="w-att">
+    <div class="wt"><i class="ti ti-focus-2" aria-hidden="true"></i>Demo · ¿A qué atiende «banco»?</div>
+    <div class="wd">Pesos de atención ilustrativos (no salen de un modelo real) para la misma palabra en dos frases. Observa qué palabras «tiran» del significado.</div>
+    <div class="row" id="att-tabs"></div>
+    <div class="bars" id="att-bars"></div>
+    <div class="out" id="att-note"></div>
+  </div>
+  <div class="apply"><b>Aplicación en investigación</b>Para clasificar miles de textos (sentimiento de tuits, tipo de diseño en resúmenes, códigos en entrevistas) un modelo codificador pequeño y ajustado suele ser más barato, rápido y estable que un gran modelo generativo. Para extraer, resumir o razonar, el decodificador es la opción natural.</div>
+  <div class="think"><b><i class="ti ti-bulb" aria-hidden="true"></i>Para y piensa</b>
+    <p>Si la atención compara cada token con todos los demás, ¿qué ocurre con el coste cuando duplicas la longitud del texto?</p>
+    <details><summary>Ver una respuesta</summary><p>Se multiplica aproximadamente por cuatro: el número de comparaciones crece con el cuadrado de la longitud. Por eso los contextos muy largos son caros y por eso existen técnicas como la caché de claves y valores, que verás en la sección 1.6.</p></details>
+  </div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Vaswani et al. (2017), <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>.</li>
+    <li>Jay Alammar, <a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer</a>.</li>
+    <li>Devlin et al. (2019), <a href="https://arxiv.org/abs/1810.04805">BERT: Pre-training of Deep Bidirectional Transformers</a>.</li>
+  </ul></div>
+</section>
+
+<section id="modelado">
+  <h2><span class="sn">1.4</span>Modelar el lenguaje</h2>
+  <p>Al final de todas las capas, el modelo produce un número (<b>logit</b>) para cada token del vocabulario. Una función <b>softmax</b> los convierte en probabilidades y se elige uno. Ese token se añade al texto y el proceso se repite: así se genera palabra a palabra. Es lo que se llama un modelo <b>autorregresivo</b>.</p>
+  <p>Durante el entrenamiento se le pide predecir el siguiente token de billones de textos y se penaliza con la <b>entropía cruzada</b> cuando asigna poca probabilidad al correcto. Predecir bien exige aprender gramática, hechos, estilos y algo de razonamiento, porque todo eso ayuda a adivinar lo que viene.</p>
+  <p>La <b>temperatura</b> controla cuánto se aplana o se afila la distribución antes de elegir. A temperatura baja, el modelo casi siempre elige lo más probable; a temperatura alta, se arriesga.</p>
+  <div class="wid" id="w-temp">
+    <div class="wt"><i class="ti ti-dice-5" aria-hidden="true"></i>Demo · Siguiente token y temperatura</div>
+    <div class="wd">Texto previo: <b>«Los resultados del estudio fueron…»</b>. Logits de ejemplo para seis candidatos. Mueve la temperatura y muestrea.</div>
+    <label for="t-k">Temperatura: <b id="t-v">1.0</b></label>
+    <input type="range" id="t-k" min="0.1" max="2" step="0.1" value="1">
+    <div class="bars" id="t-bars"></div>
+    <div class="row"><button class="btn" id="t-go" type="button"><i class="ti ti-player-play" aria-hidden="true"></i>Muestrear 20 veces</button><span id="t-out" style="font-size:14px"></span></div>
+  </div>
+  <div class="key"><b>Idea clave</b>El modelo genera lo plausible, no lo verdadero. Una referencia bibliográfica inventada es, para él, una continuación muy probable. Para tareas de medición conviene temperatura baja y repetir la consulta para estimar la variabilidad.</div>
+  <div class="think"><b><i class="ti ti-bulb" aria-hidden="true"></i>Para y piensa</b>
+    <p>Usas un modelo para clasificar 500 resúmenes. Lo ejecutas dos veces y 23 cambian de categoría. ¿Qué te dice eso?</p>
+    <details><summary>Ver una respuesta</summary><p>Que tu instrumento de medida tiene una fiabilidad test-retest imperfecta, exactamente como un cuestionario. Debes informarlo, reducirlo (temperatura baja, instrucciones más claras, ejemplos) y, si importa, resolver los casos inestables por mayoría de varias ejecuciones o con revisión humana. Lo retomamos en el módulo 3.</p></details>
+  </div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Jurafsky y Martin, <a href="https://web.stanford.edu/~jurafsky/slp3/">Speech and Language Processing</a>, capítulos sobre modelos de lenguaje y Transformers.</li>
+    <li>Holtzman et al. (2020), <a href="https://arxiv.org/abs/1904.09751">The Curious Case of Neural Text Degeneration</a> (muestreo y temperatura).</li>
+  </ul></div>
+</section>
+
+<section id="escala">
+  <h2><span class="sn">1.5</span>Escala, datos y capacidades</h2>
+  <p>En 2020 se observó que el error de un modelo baja de forma muy predecible, como una <b>ley de potencias</b>, al aumentar tres cosas a la vez: parámetros, datos y cómputo. En 2022 se precisó la receta: para un presupuesto de cómputo dado, conviene entrenar modelos algo más pequeños con muchos más datos de lo que se hacía.</p>
+  <p>Con la escala aparecen capacidades que los modelos pequeños no muestran, como resolver problemas en varios pasos. Si esas capacidades «emergen» de golpe o crecen poco a poco depende en parte de cómo se midan, y el debate sigue abierto. Lo que sí es seguro es que los datos de entrenamiento importan: qué idiomas, qué disciplinas y qué fechas incluyen marca lo que el modelo sabe y lo que ignora.</p>
+  <div class="apply"><b>Aplicación en investigación</b>Si tu tema es muy reciente, muy local o de una disciplina poco digitalizada, el modelo sabrá poco y rellenará huecos con lo plausible. Y si evalúas un modelo con un test que pudo estar en sus datos de entrenamiento (contaminación), sus buenos resultados no prueban nada.</div>
+  <div class="think"><b><i class="ti ti-bulb" aria-hidden="true"></i>Para y piensa</b>
+    <p>Un modelo acierta el 90 % de las preguntas de un examen oficial de tu especialidad publicado hace cinco años. ¿Lo usarías para corregir los exámenes de este curso?</p>
+    <details><summary>Ver una respuesta</summary><p>Todavía no. El examen antiguo pudo estar en sus datos de entrenamiento, así que el 90 % puede reflejar memoria y no competencia. Necesitas validarlo con material que no haya podido ver y comparar con correctores humanos, que es justo lo que propone el módulo 3.</p></details>
+  </div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Kaplan et al. (2020), <a href="https://arxiv.org/abs/2001.08361">Scaling Laws for Neural Language Models</a>.</li>
+    <li>Hoffmann et al. (2022), <a href="https://arxiv.org/abs/2203.15556">Training Compute-Optimal Large Language Models</a>.</li>
+    <li>Schaeffer et al. (2023), <a href="https://arxiv.org/abs/2304.15004">Are Emergent Abilities of Large Language Models a Mirage?</a></li>
+  </ul></div>
+</section>
+
+<section id="contexto">
+  <h2><span class="sn">1.6</span>Contexto, memoria y coste</h2>
+  <p>La <b>ventana de contexto</b> es todo lo que el modelo puede leer de una vez: tus instrucciones, los documentos y su propia respuesta. Hoy va de unas decenas de miles a más de un millón de tokens, pero que algo quepa no significa que se use bien: los modelos tienden a atender peor a lo que queda en mitad de un texto muy largo.</p>
+  <p>El modelo no tiene memoria entre conversaciones: cada llamada a la API empieza de cero y hay que reenviarle el contexto. Para no recalcular todo, los proveedores guardan una <b>caché de claves y valores</b> y suelen cobrar más barato el contexto repetido. Se paga por token de entrada y, más caro, por token de salida.</p>
+  <div class="wid" id="w-cost">
+    <div class="wt"><i class="ti ti-calculator" aria-hidden="true"></i>Demo · ¿Cabe mi corpus y cuánto cuesta?</div>
+    <div class="wd">Precios por millón de tokens de ejemplo: consulta los actuales en la web de tu proveedor y escríbelos aquí.</div>
+    <div class="kv" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div><label for="c-docs">Documentos</label><input type="text" inputmode="decimal" id="c-docs" value="200"></div>
+      <div><label for="c-pag">Páginas por documento</label><input type="text" inputmode="decimal" id="c-pag" value="12"></div>
+      <div><label for="c-wpp">Palabras por página</label><input type="text" inputmode="decimal" id="c-wpp" value="450"></div>
+      <div><label for="c-lang">Idioma</label><select id="c-lang"><option value="1.35">Inglés (≈1,35 tokens/palabra)</option><option value="1.7" selected>Español o portugués (≈1,7)</option><option value="2.2">Otros idiomas (≈2,2)</option></select></div>
+      <div><label for="c-out">Tokens de salida por documento</label><input type="text" inputmode="decimal" id="c-out" value="600"></div>
+      <div><label for="c-ctx">Ventana del modelo</label><select id="c-ctx"><option value="128000">128 000</option><option value="200000" selected>200 000</option><option value="1000000">1 000 000</option></select></div>
+      <div><label for="c-pin">€ por millón (entrada)</label><input type="text" inputmode="decimal" id="c-pin" value="1"></div>
+      <div><label for="c-pout">€ por millón (salida)</label><input type="text" inputmode="decimal" id="c-pout" value="5"></div>
+    </div>
+    <div class="kv" style="margin-top:12px"><div>Tokens por documento<b id="c-r1">—</b></div><div>Tokens del corpus<b id="c-r2">—</b></div><div>Coste estimado<b id="c-r3">—</b></div><div>Coste de atención si lo envías entero<b id="c-r5">—</b></div></div>
+    <div class="out" id="c-r4" aria-live="polite"></div>
+  </div>
+  <div class="key"><b>Idea clave</b>Procesa documento a documento cuando la tarea es por documento (extraer, clasificar), y reserva los contextos largos para cuando necesites relacionar documentos entre sí. Ahorrarás dinero y ganarás precisión.</div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Liu et al. (2024), <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a>.</li>
+  </ul></div>
+</section>
+
+<section id="apps">
+  <h2><span class="sn">1.7</span>Apps del módulo</h2>
+  <p class="lead">Ve el mecanismo a escala real: construye un modelo en el navegador, entrena uno con tus textos y repasa el vocabulario.</p>
+  <div class="grid" id="modapps"></div>
+</section>
+
+<section id="resumen">
+  <h2>Resumen del módulo</h2>
+  <p>Un modelo de lenguaje convierte texto en tokens, los representa como vectores, los hace dialogar entre sí con la atención y predice la siguiente pieza. Esa cadena explica sus virtudes (fluidez, flexibilidad, conocimiento general) y sus límites (inventa lo plausible, trocea mal tu idioma, cuesta por token y olvida entre llamadas).</p>
+  <p>En el módulo 2 veremos cómo ese predictor de texto se convierte en un asistente que sigue instrucciones, y cómo pedirle las cosas para que acierte.</p>
+</section>
+<div class="pager" id="pager"></div>
+</div>
+</div>
+<footer id="foot"></footer>
+<script src="../assets/curso.js"></script>
+<script>
+{
+renderShared(1, '../');
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 0) => x.toLocaleString('es-ES', { maximumFractionDigits: d, minimumFractionDigits: d });
+
+/* 1 · similitud del coseno con vectores de juguete [salud, derecho, biología, persona] */
+const V = { 'médico':[.9,.1,.4,.9], 'enfermera':[.9,.05,.3,.95], 'paciente':[.85,.1,.3,.8], 'hospital':[.95,.1,.3,.2], 'juez':[.05,.95,.05,.9], 'abogado':[.1,.9,.05,.85], 'sentencia':[.05,.95,.05,.2], 'gen':[.4,.05,.95,.05], 'proteína':[.45,.05,.95,.05], 'célula':[.5,.05,.9,.1] };
+const cos = (a, b) => { let d = 0, na = 0, nb = 0; a.forEach((x, i) => { d += x * b[i]; na += x * x; nb += b[i] * b[i]; }); return d / Math.sqrt(na * nb); };
+let simW = 'médico';
+const drawSim = () => {
+  $('sim-words').innerHTML = Object.keys(V).map(w => `<button type="button" class="pill${w === simW ? ' on' : ''}" data-w="${w}">${w}</button>`).join('');
+  const r = Object.keys(V).filter(w => w !== simW).map(w => [w, cos(V[simW], V[w])]).sort((a, b) => b[1] - a[1]);
+  $('sim-bars').innerHTML = r.map(([w, s]) => `<div class="b"><span>${w}</span><i style="width:${(s * 100).toFixed(0)}%"></i><span>${s.toFixed(2)}</span></div>`).join('');
+};
+$('sim-words').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) { simW = b.dataset.w; drawSim(); } });
+drawSim();
+
+/* 2 · BPE real sobre el texto introducido */
+const HUES = [210, 150, 280, 330, 30, 190, 100, 0, 250, 60];
+const bpe = () => {
+  const text = $('bpe-in').value.toLowerCase();
+  const K = +$('bpe-k').value; $('bpe-kv').textContent = K;
+  let words = text.split(/(\s+)/).filter(Boolean).map(w => /\s/.test(w) ? [w] : [...w]);
+  let last = '—';
+  for (let k = 0; k < K; k++) {
+    const cnt = new Map();
+    for (const w of words) for (let i = 0; i < w.length - 1; i++) { if (/\s/.test(w[i])) continue; const p = w[i] + '\u0001' + w[i + 1]; cnt.set(p, (cnt.get(p) || 0) + 1); }
+    let best = null, bc = 1;
+    for (const [p, c] of cnt) if (c > bc) { best = p; bc = c; }
+    if (!best) break;
+    const [a, b] = best.split('\u0001'); last = '«' + a + '» + «' + b + '»';
+    words = words.map(w => { const o = []; for (let i = 0; i < w.length; i++) { if (i < w.length - 1 && w[i] === a && w[i + 1] === b) { o.push(a + b); i++; } else o.push(w[i]); } return o; });
+  }
+  const toks = words.flat().filter(t => !/^\s+$/.test(t));
+  const chars = text.replace(/\s/g, '').length;
+  $('bpe-n').textContent = toks.length; $('bpe-c').textContent = chars; $('bpe-r').textContent = toks.length ? fmt(chars / toks.length, 2) : '0'; $('bpe-last').textContent = last;
+  const node = document.createElement('div');
+  words.flat().forEach((t, i) => { if (/^\s+$/.test(t)) { node.append(' '); return; } const s = document.createElement('span'); s.className = 'tok'; s.style.background = `hsl(${HUES[i % HUES.length]} 70% 90%)`; s.textContent = t; node.append(s); });
+  $('bpe-out').replaceChildren(node);
+};
+$('bpe-in').addEventListener('input', bpe); $('bpe-k').addEventListener('input', bpe); bpe();
+
+/* 3 · atención ilustrativa */
+const ATT = [
+  { lab:'Banco del parque', f:'El banco del parque estaba recién pintado', w:[['El',.04],['banco',.18],['del',.05],['parque',.41],['estaba',.06],['recién',.07],['pintado',.19]], n:'«parque» y «pintado» concentran la atención: el modelo resuelve «banco» como asiento.' },
+  { lab:'Banco central', f:'El banco subió los tipos de interés', w:[['El',.04],['banco',.17],['subió',.14],['los',.03],['tipos',.27],['de',.03],['interés',.32]], n:'«tipos» e «interés» dominan: el modelo resuelve «banco» como entidad financiera.' }
+];
+let attI = 0;
+const drawAtt = () => {
+  $('att-tabs').innerHTML = ATT.map((a, i) => `<button type="button" class="pill${i === attI ? ' on' : ''}" data-i="${i}">${a.lab}</button>`).join('');
+  const a = ATT[attI], mx = Math.max(...a.w.map(x => x[1]));
+  $('att-bars').innerHTML = a.w.map(([t, v]) => `<div class="b"><span>${t}</span><i style="width:${(v / mx * 100).toFixed(0)}%;opacity:${(.35 + .65 * v / mx).toFixed(2)}"></i><span>${fmt(v * 100)} %</span></div>`).join('');
+  $('att-note').textContent = a.f + ' → ' + a.n;
+};
+$('att-tabs').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { attI = +b.dataset.i; drawAtt(); } });
+drawAtt();
+
+/* 4 · softmax con temperatura y muestreo */
+const CAND = [['significativos', 3.1], ['prometedores', 2.6], ['concluyentes', 2.0], ['similares', 1.7], ['sorprendentes', 1.2], ['publicados en Nature', -.5]];
+const probs = T => { const e = CAND.map(([, l]) => Math.exp(l / T)), s = e.reduce((a, b) => a + b, 0); return e.map(x => x / s); };
+const drawT = () => {
+  const T = +$('t-k').value; $('t-v').textContent = fmt(T, 1);
+  const p = probs(T);
+  $('t-bars').innerHTML = CAND.map(([w], i) => `<div class="b"><span>${w}</span><i style="width:${(p[i] * 100).toFixed(1)}%"></i><span>${fmt(p[i] * 100, 1)} %</span></div>`).join('');
+};
+$('t-k').addEventListener('input', () => { drawT(); $('t-out').textContent = ''; });
+$('t-go').addEventListener('click', () => {
+  const p = probs(+$('t-k').value), c = new Map();
+  for (let k = 0; k < 20; k++) { let r = Math.random(), i = 0; while (i < p.length - 1 && (r -= p[i]) > 0) i++; c.set(CAND[i][0], (c.get(CAND[i][0]) || 0) + 1); }
+  $('t-out').textContent = [...c].sort((a, b) => b[1] - a[1]).map(([w, n]) => `${w} ×${n}`).join(' · ');
+});
+drawT();
+
+/* 5 · calculadora de contexto y coste */
+const num = id => { const v = parseFloat(String($(id).value).replace(',', '.')); return isFinite(v) && v >= 0 ? v : 0; };
+const cost = () => {
+  const perDoc = num('c-pag') * num('c-wpp') * +$('c-lang').value;
+  const total = perDoc * num('c-docs'), outT = num('c-out') * num('c-docs');
+  const eur = total / 1e6 * num('c-pin') + outT / 1e6 * num('c-pout');
+  const ctx = +$('c-ctx').value;
+  $('c-r1').textContent = fmt(perDoc); $('c-r2').textContent = fmt(total);
+  $('c-r3').textContent = fmt(eur, 2) + ' €';
+  $('c-r5').textContent = perDoc > 0 ? '×' + fmt((total / perDoc) ** 2) : '—';
+  $('c-r4').textContent = (perDoc <= ctx ? 'Cada documento cabe en la ventana. ' : 'Ojo: un solo documento no cabe en la ventana; tendrás que trocearlo (módulo 4). ') +
+    (total <= ctx ? 'El corpus entero también cabe, aunque eso no garantiza que el modelo lo use bien.' : `El corpus entero no cabe: ocupa ${fmt(total / ctx, 1)} ventanas. Procésalo documento a documento o con recuperación (RAG).`) +
+    ' La última cifra compara el trabajo de atención de enviarlo todo junto frente a uno solo: crece con el cuadrado de la longitud.';
+};
+['c-docs', 'c-pag', 'c-wpp', 'c-lang', 'c-out', 'c-ctx', 'c-pin', 'c-pout'].forEach(id => $(id).addEventListener('input', cost));
+cost();
+}
+</script>
+</body>
+</html>

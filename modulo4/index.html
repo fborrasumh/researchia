@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 4 · Extracción, resumen y RAG · ResearchIA</title>
+<meta name="claude:search" content="Cuarto módulo de un curso sobre modelos de lenguaje para investigar: preparación de documentos, extracción fiel de datos, resumen sin inventar, recuperación aumentada por generación (RAG) y verificación de citas. Incluye un ejercicio para clasificar errores de extracción y una demo de troceado y recuperación de fragmentos.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/curso.css">
+</head>
+<body style="--c:var(--m4)">
+<header class="hero mh"><div class="in">
+  <div class="crumb"><a href="../index.html">ResearchIA</a> › Módulo 4 de 5</div>
+  <h1>Extracción, resumen y RAG</h1>
+  <p class="sub">La tarea más útil y más arriesgada: leer documentos por ti. Aprenderás a sacar datos y resúmenes fieles, a responder preguntas con tus propios documentos y a comprobar de dónde sale cada afirmación.</p>
+  <div class="ctas"><a class="cta" href="#documentos">Empezar <i class="ti ti-arrow-down" aria-hidden="true"></i></a><a class="cta ghost" href="#rag">Ir a RAG</a></div>
+</div></header>
+<nav class="top" id="nav" aria-label="Módulos"></nav>
+
+<div class="layout">
+<aside class="side" id="side" aria-label="Índice del módulo"></aside>
+<div class="content">
+
+<section id="intro">
+  <p>Extraer los tamaños muestrales de cien ensayos, resumir doscientas sentencias o preguntar a un archivo de actas por una decisión concreta son tareas en las que la IA ahorra semanas. También son tareas en las que un error pasa desapercibido, porque el resultado parece impecable. La regla de este módulo: toda afirmación debe poder rastrearse hasta un fragmento literal de la fuente.</p>
+  <h3>Al terminar este módulo podrás</h3>
+  <div class="objs">
+    <div class="obj"><span class="n">1</span><p>Convertir PDF en texto estructurado sin perder tablas ni jerarquía.</p></div>
+    <div class="obj"><span class="n">2</span><p>Reconocer los tres errores típicos de extracción: alucinación, omisión y distorsión.</p></div>
+    <div class="obj"><span class="n">3</span><p>Diseñar extracciones y resúmenes anclados a citas literales y con valores nulos explícitos.</p></div>
+    <div class="obj"><span class="n">4</span><p>Explicar las fases de un sistema RAG: trocear, indexar, recuperar y generar.</p></div>
+    <div class="obj"><span class="n">5</span><p>Verificar citas y referencias antes de que lleguen a un manuscrito.</p></div>
+  </div>
+</section>
+
+<section id="documentos">
+  <h2><span class="sn">4.1</span>Preparar los documentos</h2>
+  <p>Un PDF es un dibujo de página, no un texto ordenado: columnas, notas al pie, cabeceras repetidas y tablas se mezclan al extraerlo. Si el modelo recibe una tabla desordenada, asignará cada valor a la columna equivocada con toda seguridad. Convertir primero a <b>Markdown</b> conserva encabezados y tablas en un formato que el modelo lee muy bien. Los documentos escaneados necesitan además reconocimiento óptico de caracteres (OCR).</p>
+  <div class="key"><b>Idea clave</b>La mitad de los errores de extracción nacen antes de llamar al modelo. Revisa la conversión de las tablas de al menos un documento de cada tipo.</div>
+</section>
+
+<section id="extraccion">
+  <h2><span class="sn">4.2</span>Extracción fiel</h2>
+  <p>Al extraer datos, un modelo puede fallar de tres maneras:</p>
+  <ul>
+    <li><b>Alucinación:</b> aporta un dato que no está en la fuente, a menudo uno plausible.</li>
+    <li><b>Omisión:</b> deja fuera algo que sí está, como un subgrupo o una segunda variable de resultado.</li>
+    <li><b>Distorsión:</b> el dato está, pero cambiado: unidades, signo, grupo al que pertenece o matiz («no significativo» que se vuelve «sin efecto»).</li>
+  </ul>
+  <p>Tres defensas funcionan bien: pedir para cada valor la <b>cita literal</b> de donde sale, permitir y exigir <b>null</b> cuando un dato no consta, y someter las extracciones a <b>confirmación humana</b>, al menos en una muestra.</p>
+  <div class="wid" id="w-err">
+    <div class="wt"><i class="ti ti-zoom-question" aria-hidden="true"></i>Demo · Detecta el error</div>
+    <div class="wd">Fuente: «Se aleatorizaron 248 adultos (124 por grupo). A las 12 semanas, la presión sistólica bajó 8,4 mmHg en el grupo de intervención y 3,1 mmHg en el control (diferencia 5,3; IC 95 %: 2,1 a 8,5). En mujeres la diferencia no fue significativa.» Clasifica cada extracción.</div>
+    <div id="err-q"></div>
+    <div class="out" id="err-score" aria-live="polite"></div>
+  </div>
+  <div class="think"><b><i class="ti ti-bulb" aria-hidden="true"></i>Para y piensa</b>
+    <p>¿Cuál de los tres errores es más difícil de detectar revisando solo la salida del modelo?</p>
+    <details><summary>Ver una respuesta</summary><p>La omisión, porque lo que falta no se ve. Una alucinación o una distorsión pueden saltar a la vista si el valor es raro; una omisión solo se detecta comparando con la fuente. Por eso conviene pedir explícitamente todos los subgrupos y resultados, y revisar el documento original en una muestra.</p></details>
+  </div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Huang et al. (2023), <a href="https://arxiv.org/abs/2311.05232">A Survey on Hallucination in Large Language Models</a>.</li>
+  </ul></div>
+</section>
+
+<section id="resumen-sec">
+  <h2 id="resumen"><span class="sn">4.3</span>Resumir sin inventar</h2>
+  <p>Un resumen fiel no añade nada que no esté en la fuente, no omite lo esencial y no cambia el sentido. Los modelos tienden a suavizar las limitaciones, a generalizar los resultados más allá de la muestra y a perder la incertidumbre (los intervalos y los «puede»).</p>
+  <p>Funciona mejor pedir un resumen con estructura fija (objetivo, método, muestra, resultado principal con su incertidumbre, limitaciones) y la frase de la fuente que respalda cada punto. Para colecciones grandes, resume primero cada documento y después resume los resúmenes, conservando de qué documento sale cada idea.</p>
+  <div class="apply"><b>Aplicación en investigación</b>En derecho y humanidades, el matiz es el dato: un «salvo que» o un voto particular cambian el sentido de una sentencia. Pide que el resumen cite literalmente los pasajes clave en lugar de parafrasearlos.</div>
+</section>
+
+<section id="rag">
+  <h2><span class="sn">4.4</span>Recuperación aumentada (RAG)</h2>
+  <p>Cuando tus documentos no caben en el contexto o cambian a menudo, la solución es <b>RAG</b>: no le das al modelo todo, sino solo los fragmentos relevantes para cada pregunta. Tiene cuatro fases:</p>
+  <ol>
+    <li><b>Trocear</b> los documentos en fragmentos de unos cientos de palabras, con algo de solapamiento para no cortar ideas.</li>
+    <li><b>Indexar</b> cada fragmento con su embedding (módulo 1).</li>
+    <li><b>Recuperar</b> los fragmentos más parecidos a la pregunta.</li>
+    <li><b>Generar</b> la respuesta usando solo esos fragmentos y citándolos.</li>
+  </ol>
+  <div class="wid" id="w-rag">
+    <div class="wt"><i class="ti ti-stack-2" aria-hidden="true"></i>Demo · Trocear y recuperar</div>
+    <div class="wd">Texto de ejemplo: un fragmento de un plan de gestión de datos. Para que funcione sin clave, la recuperación puntúa palabras compartidas; un sistema real usa embeddings y encuentra también sinónimos.</div>
+    <label for="r-q">Pregunta</label>
+    <input type="text" id="r-q" value="¿Cuánto tiempo se conservan los datos y dónde?">
+    <label for="r-s" style="margin-top:10px">Tamaño del fragmento: <b id="r-sv">40</b> palabras</label>
+    <input type="range" id="r-s" min="15" max="120" step="5" value="40">
+    <label for="r-o">Solapamiento: <b id="r-ov">10</b> palabras</label>
+    <input type="range" id="r-o" min="0" max="30" step="5" value="10">
+    <div class="kv" style="margin:8px 0"><div>Fragmentos<b id="r-n">—</b></div><div>Recuperados<b>3</b></div></div>
+    <div id="r-out" aria-live="polite"></div>
+  </div>
+  <div class="think"><b><i class="ti ti-bulb" aria-hidden="true"></i>Para y piensa</b>
+    <p>Prueba fragmentos de 15 palabras y luego de 120. ¿Qué se pierde en cada extremo?</p>
+    <details><summary>Ver una respuesta</summary><p>Con fragmentos muy pequeños la respuesta se corta: el plazo y el lugar acaban en trozos distintos y quizá solo se recupera uno. Con fragmentos muy grandes se recupera mucho texto irrelevante que diluye la pregunta y encarece la llamada. Por eso el tamaño y el solapamiento se ajustan según el tipo de documento.</p></details>
+  </div>
+  <div class="key"><b>Idea clave</b>Si la recuperación falla, la generación falla aunque el modelo sea excelente. Evalúa por separado si se recuperan los fragmentos correctos y si la respuesta los usa bien, y pide que diga «no consta en los documentos» cuando no los encuentre.</div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Lewis et al. (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>.</li>
+    <li>Gao et al. (2023), <a href="https://arxiv.org/abs/2312.10997">Retrieval-Augmented Generation for Large Language Models: A Survey</a>.</li>
+  </ul></div>
+</section>
+
+<section id="procedencia">
+  <h2><span class="sn">4.5</span>Procedencia y citas verificadas</h2>
+  <p>La fabricación de referencias es el fallo más conocido de la IA en investigación: autores reales, revistas reales y un título que no existe. La solución no es pedir al modelo que tenga cuidado, sino <b>no dejar que invente referencias</b>: las referencias deben venir de bases bibliográficas (PubMed, OpenAlex, Crossref) y el modelo solo puede citar lo que se le ha dado.</p>
+  <p>Aun así, queda un segundo control: que el artículo citado diga realmente lo que se le atribuye. Doctoralia y Humanitas anclan cada cita a una obra real verificada; la lectura de la fuente para las afirmaciones importantes sigue siendo tuya.</p>
+  <div class="think"><b><i class="ti ti-bulb" aria-hidden="true"></i>Para y piensa</b>
+    <p>Un DOI resuelve correctamente y el título coincide. ¿Está verificada la cita?</p>
+    <details><summary>Ver una respuesta</summary><p>Solo a medias: has verificado que la obra existe, no que respalde la afirmación. Las citas «reales pero irrelevantes» o que dicen lo contrario son más difíciles de detectar que las inventadas.</p></details>
+  </div>
+</section>
+
+<section id="apps">
+  <h2><span class="sn">4.6</span>Apps del módulo</h2>
+  <p class="lead">Una cadena completa: convertir, extraer con confirmación humana, preguntar a tus documentos y revisar la literatura con citas verificadas. Para ciencias sociales, humanidades y derecho, cambia Doctoralia por <a href="https://fborrasumh.github.io/humanitas/">Humanitas</a>.</p>
+  <div class="grid" id="modapps"></div>
+</section>
+
+<section id="cierre">
+  <h2>Resumen del módulo</h2>
+  <p>Extraer y resumir bien exige documentos limpios, instrucciones que obliguen a citar y a admitir lo que no consta, y revisión humana. RAG permite trabajar con colecciones grandes siempre que la recuperación funcione, y las referencias deben venir de bases bibliográficas, nunca de la memoria del modelo.</p>
+  <p>En el módulo 5 encadenamos todo esto: agentes que buscan, leen, deciden el siguiente paso y vuelven a buscar.</p>
+</section>
+<div class="pager" id="pager"></div>
+</div>
+</div>
+<footer id="foot"></footer>
+<script src="../assets/curso.js"></script>
+<script>
+{
+renderShared(4, '../');
+const $ = id => document.getElementById(id);
+
+/* 1 · clasificar errores de extracción */
+const ITEMS = [
+  ['n_total: 248; n_por_grupo: 124', 'ok', 'Coincide con la fuente.'],
+  ['Reducción de la sistólica: 8,4 mmHg en el control', 'dis', 'El valor existe pero se asigna al grupo equivocado: es del grupo de intervención.'],
+  ['Pérdidas durante el seguimiento: 12 participantes', 'alu', 'La fuente no menciona pérdidas: el dato es inventado. Lo correcto era null.'],
+  ['Diferencia entre grupos: 5,3 mmHg (IC 95 %: 2,1 a 8,5). Subgrupos: no informados', 'omi', 'La fuente sí informa del subgrupo de mujeres, sin diferencia significativa.'],
+  ['En mujeres la intervención no tuvo ningún efecto', 'dis', '«No significativo» no equivale a «sin efecto»: se pierde la incertidumbre.']
+];
+const L = { ok:'Correcta', alu:'Alucinación', omi:'Omisión', dis:'Distorsión' };
+const ans = {};
+const drawE = () => {
+  $('err-q').innerHTML = ITEMS.map(([t, k, why], i) => `<div class="out" style="margin-top:8px"><div style="margin-bottom:6px"><b>${i + 1}.</b> ${t}</div>
+    <div>${Object.entries(L).map(([kk, l]) => `<button type="button" class="pill${ans[i] === kk ? ' on' : ''}" data-i="${i}" data-k="${kk}">${l}</button>`).join('')}</div>
+    ${ans[i] ? `<div style="margin-top:6px;font-size:13.5px">${ans[i] === k ? '✓ Correcto.' : '✗ Era: ' + L[k] + '.'} ${why}</div>` : ''}</div>`).join('');
+  const done = Object.keys(ans).length, ok = ITEMS.filter((it, i) => ans[i] === it[1]).length;
+  $('err-score').textContent = done ? `${ok} de ${done} respondidas correctamente (${ITEMS.length} en total).` : 'Elige una opción en cada extracción.';
+};
+$('err-q').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { ans[b.dataset.i] = b.dataset.k; drawE(); } });
+drawE();
+
+/* 2 · troceado y recuperación por solapamiento de palabras */
+const DOC = 'El proyecto recogerá datos de 1.200 participantes mediante cuestionarios en línea y entrevistas semiestructuradas. Las grabaciones de audio se transcribirán en un plazo máximo de un mes y se eliminarán tras verificar la transcripción. Los datos personales se seudonimizarán antes del análisis y la tabla de correspondencia se guardará cifrada y separada del resto. Los datos seudonimizados se conservarán durante diez años tras la última publicación en el repositorio institucional de la universidad, con acceso restringido al equipo investigador. Transcurrido ese plazo se destruirán de forma segura. Los datos agregados y el código de análisis se publicarán en abierto en Zenodo con licencia CC BY 4.0 al aceptarse el primer artículo. Los participantes podrán ejercer su derecho de acceso, rectificación y supresión escribiendo a la delegada de protección de datos.';
+const STOP = new Set('el la los las de del y a en un una que se con por para al su sus o es ha tras mediante cuánto dónde qué cómo'.split(' '));
+const norm = w => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ]/g, '');
+const stem = w => w.length > 5 ? w.slice(0, 5) : w;
+const words = DOC.split(/\s+/);
+const drawR = () => {
+  const S = +$('r-s').value, O = Math.min(+$('r-o').value, S - 5);
+  $('r-sv').textContent = S; $('r-ov').textContent = O;
+  const chunks = [];
+  for (let i = 0; i < words.length; i += S - O) { chunks.push(words.slice(i, i + S).join(' ')); if (i + S >= words.length) break; }
+  $('r-n').textContent = chunks.length;
+  const q = new Set($('r-q').value.split(/\s+/).map(norm).filter(w => w && !STOP.has(w)).map(stem));
+  const scored = chunks.map((c, i) => { const ws = new Set(c.split(/\s+/).map(norm).filter(w => w && !STOP.has(w)).map(stem)); let s = 0; q.forEach(w => { if (ws.has(w)) s++; }); return [i, s, c]; })
+    .sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const box = document.createElement('div');
+  scored.forEach(([i, s, c]) => { const d = document.createElement('div'); d.className = 'out'; const h = document.createElement('b'); h.textContent = `Fragmento ${i + 1} · ${s} término${s === 1 ? '' : 's'} en común`; const p = document.createElement('p'); p.style.cssText = 'font-size:14px;margin:4px 0 0'; p.textContent = c; d.append(h, p); box.append(d); });
+  $('r-out').replaceChildren(box);
+};
+['r-q', 'r-s', 'r-o'].forEach(id => $(id).addEventListener('input', drawR));
+drawR();
+}
+</script>
+</body>
+</html>

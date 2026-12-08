@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResearchIA · Del token al enjambre de agentes</title>
+<meta name="claude:search" content="Portada de un curso abierto en cinco módulos sobre modelos de lenguaje para investigar, desde los embeddings y la tokenización hasta los agentes. Cabecera oscura, lista de módulos con color propio y tarjetas de apps de investigación para practicar. Similar a un syllabus universitario en línea.">
+<meta name="description" content="ResearchIA, del token al enjambre de agentes: curso abierto en cinco módulos sobre modelos de lenguaje para investigar en cualquier área, con apps de IA para practicar.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/curso.css">
+</head>
+<body>
+<header class="hero">
+  <div class="eyebrow">Universidad Miguel Hernández de Elche · Curso abierto</div>
+  <h1>ResearchIA</h1>
+  <p class="tagline">Del token al enjambre de agentes</p>
+  <p class="sub">Cómo funcionan los modelos de lenguaje y cómo usarlos con rigor en tu investigación, sea cual sea tu área. Sin programar: cada módulo se practica con apps que funcionan en el navegador.</p>
+  <div class="ctas">
+    <a class="cta" href="modulo1/index.html">Empezar el módulo 1 <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+    <a class="cta ghost" href="#apps">Ver las apps</a>
+  </div>
+  <div class="stats">
+    <div><div class="stat-n">5</div><div class="stat-l">módulos</div></div>
+    <div><div class="stat-n">18</div><div class="stat-l">apps para practicar</div></div>
+    <div><div class="stat-n">14</div><div class="stat-l">demos interactivas</div></div>
+    <div><div class="stat-n">10 h</div><div class="stat-l">de trabajo</div></div>
+  </div>
+</header>
+<nav class="top" id="nav" aria-label="Módulos"></nav>
+
+<main>
+  <section id="modulos">
+    <h2><span class="sn">01</span>Módulos</h2>
+    <p class="lead">Cinco módulos que van de lo que hay dentro del modelo a los sistemas que investigan por ti. Cada uno tiene teoría breve, demos que puedes tocar, preguntas para pararte a pensar, ideas clave, lecturas y entre tres y cuatro apps con una tarea de comprobación.</p>
+    <div class="mods" id="mods"></div>
+    <div class="box" style="margin-top:18px">
+      <h3><i class="ti ti-telescope" aria-hidden="true"></i>Más allá del curso</h3>
+      <p style="font-size:14.5px;color:#444">Cuando termines, el catálogo <a href="https://fborrasumh.github.io/ia/">Herramientas IA para la academia</a> reúne más de doscientas apps con DOI, y el curso <a href="https://fborrasumh.github.io/pdi_ia2027/">Del prompt al DOI</a> te enseña a construir y publicar la tuya.</p>
+    </div>
+  </section>
+
+  <section id="empezar">
+    <h2><span class="sn">02</span>Antes de empezar</h2>
+    <p class="lead">El curso está pensado para personal investigador de cualquier área: salud, ciencias, ingeniería, ciencias sociales, humanidades o derecho. Los ejemplos se reparten entre todas ellas.</p>
+    <div class="cols">
+      <div class="box"><h3><i class="ti ti-checklist" aria-hidden="true"></i>Qué necesitas</h3>
+        <ul><li>Un navegador actualizado (Chrome, Edge, Firefox o Safari).</li><li>Una clave de API de un proveedor en la nube: OpenAI, Google Gemini o Anthropic Claude. El módulo 2 explica cómo conseguirla.</li><li>Unos euros de saldo: el curso completo cuesta menos que un café si eliges bien el modelo.</li><li>No hace falta saber programar ni matemáticas más allá de bachillerato.</li></ul></div>
+      <div class="box"><h3><i class="ti ti-books" aria-hidden="true"></i>Materiales</h3>
+        <ul><li>Cinco páginas de módulo con demos interactivas que funcionan sin clave.</li><li>Dieciocho apps de un solo archivo, de código abierto y con DOI en Zenodo.</li><li>Lecturas recomendadas al final de cada sección.</li><li>Todo el material es libre (licencia MIT).</li></ul></div>
+      <div class="box"><h3><i class="ti ti-route" aria-hidden="true"></i>Cómo trabajar cada módulo</h3>
+        <ol><li>Lee la sección y toca la demo.</li><li>Responde al «Para y piensa» antes de abrir la solución.</li><li>Abre las apps del módulo y haz la tarea «Para comprobar» con un material tuyo.</li><li>Anota una idea que aplicarás en tu próximo proyecto.</li></ol></div>
+    </div>
+    <div class="box" style="margin-top:16px;border-left:4px solid var(--accent)">
+      <h3><i class="ti ti-lock" aria-hidden="true"></i>Privacidad, en una frase</h3>
+      <p style="font-size:14.5px;color:#444">Las apps se ejecutan en tu navegador y tu clave se guarda solo en tu equipo; pero el texto que envías viaja al proveedor que elijas, así que no subas datos personales identificables sin anonimizarlos antes.</p>
+    </div>
+  </section>
+
+  <section id="apps">
+    <h2><span class="sn">03</span>Las apps del curso</h2>
+    <p class="lead">Agrupadas por módulo. Cada tarjeta propone una tarea corta para comprobar con tus propios materiales lo que has aprendido.</p>
+    <div id="allapps"></div>
+  </section>
+
+  <section id="formatos">
+    <h2><span class="sn">04</span>Formatos y fechas</h2>
+    <p class="lead">El curso es autoformativo y está siempre abierto. También puede impartirse en directo en estos formatos.</p>
+    <table class="dt stack">
+      <thead><tr><th>Formato</th><th>Duración</th><th>Módulos</th><th>Próxima edición</th></tr></thead>
+      <tbody>
+        <tr><td><b>Autoformativo</b></td><td>A tu ritmo, unas 10 h</td><td>1 a 5</td><td>Siempre abierto</td></tr>
+        <tr><td><b>Intensivo</b></td><td>5 sesiones de 2 h</td><td>Un módulo por sesión</td><td>Por confirmar</td></tr>
+        <tr><td><b>Taller</b></td><td>1 jornada de 5 h</td><td>1, 2 y 4</td><td>Por confirmar</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="assets/curso.js"></script>
+<script>
+{
+  renderShared(0, '');
+  document.getElementById('mods').innerHTML = MODS.map(m => `<a class="mod" style="--c:${m.c}" href="${m.dir}/index.html">
+    <div class="n">${m.n}</div>
+    <div><h3>${m.t}</h3><p>${m.s}</p><div class="apps">Apps: ${m.apps.map(s => APPS[s].t).join(' · ')}</div></div>
+    <i class="ti ti-arrow-right go" aria-hidden="true"></i></a>`).join('');
+  document.getElementById('allapps').innerHTML = MODS.map(m => `<div class="sgroup" style="--c:${m.c}"><h3>Módulo ${m.n} · ${m.t}</h3><div class="grid">${m.apps.map(s => appCard(s, m.c)).join('')}</div></div>`).join('');
+}
+</script>
+</body>
+</html>

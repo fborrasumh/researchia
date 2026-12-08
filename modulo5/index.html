@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 5 · Flujos agénticos · ResearchIA</title>
+<meta name="claude:search" content="Quinto módulo de un curso sobre modelos de lenguaje para investigar: agentes con herramientas, el patrón ReAct, patrones de orquestación multiagente y evaluación y gobierno de agentes. Incluye una traza ReAct paso a paso y una calculadora de cómo se acumulan los errores en una cadena de pasos.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/curso.css">
+</head>
+<body style="--c:var(--m5)">
+<header class="hero mh"><div class="in">
+  <div class="crumb"><a href="../index.html">ResearchIA</a> › Módulo 5 de 5</div>
+  <h1>Flujos agénticos</h1>
+  <p class="sub">Cuando el modelo deja de responder una vez y empieza a decidir qué hacer a continuación: buscar, leer, calcular, comprobar y volver a buscar. Potente para investigar, y con riesgos que hay que gobernar.</p>
+  <div class="ctas"><a class="cta" href="#agente">Empezar <i class="ti ti-arrow-down" aria-hidden="true"></i></a><a class="cta ghost" href="#react">Ver una traza ReAct</a></div>
+</div></header>
+<nav class="top" id="nav" aria-label="Módulos"></nav>
+
+<div class="layout">
+<aside class="side" id="side" aria-label="Índice del módulo"></aside>
+<div class="content">
+
+<section id="intro">
+  <p>Todo lo visto hasta ahora eran llamadas sueltas: un prompt, una respuesta. Un agente es un modelo dentro de un bucle, con herramientas a su alcance, que decide por sí mismo el siguiente paso hasta cumplir un objetivo. Es la forma en que funcionan las búsquedas profundas, los asistentes que programan y apps como BuclIA u OrquestIA.</p>
+  <h3>Al terminar este módulo podrás</h3>
+  <div class="objs">
+    <div class="obj"><span class="n">1</span><p>Distinguir un flujo de trabajo fijo de un agente autónomo y saber cuándo conviene cada uno.</p></div>
+    <div class="obj"><span class="n">2</span><p>Leer una traza ReAct: pensamiento, acción y observación.</p></div>
+    <div class="obj"><span class="n">3</span><p>Reconocer los patrones de orquestación multiagente más usados.</p></div>
+    <div class="obj"><span class="n">4</span><p>Estimar cómo se acumulan los errores y dónde poner puntos de control humano.</p></div>
+  </div>
+</section>
+
+<section id="agente">
+  <h2><span class="sn">5.1</span>Qué es un agente</h2>
+  <p>Un agente combina cuatro piezas: un <b>modelo</b> que razona, unas <b>herramientas</b> que puede usar (buscar en PubMed u OpenAlex, comprobar un DOI, ejecutar código, leer un archivo), un <b>bucle</b> que le deja actuar, observar el resultado y decidir de nuevo, y una <b>memoria</b> donde guarda lo que va encontrando.</p>
+  <p>Entre una llamada suelta y un agente libre hay un espectro. En un <b>flujo de trabajo</b>, tú defines los pasos y el modelo ejecuta cada uno; en un <b>agente</b>, el modelo decide los pasos. Los flujos son más predecibles, baratos y fáciles de validar; los agentes, más flexibles ante problemas abiertos.</p>
+  <div class="key"><b>Idea clave</b>Empieza por lo más simple que funcione. Si sabes de antemano los pasos de tu tarea, un flujo fijo es mejor que un agente. Reserva la autonomía para cuando los pasos dependen de lo que se vaya encontrando.</div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Anthropic (2024), <a href="https://www.anthropic.com/research/building-effective-agents">Building effective agents</a>.</li>
+    <li>Schick et al. (2023), <a href="https://arxiv.org/abs/2302.04761">Toolformer: Language Models Can Teach Themselves to Use Tools</a>.</li>
+  </ul></div>
+</section>
+
+<section id="react">
+  <h2><span class="sn">5.2</span>Razonar y actuar (ReAct)</h2>
+  <p>El patrón <b>ReAct</b> alterna tres momentos: el modelo escribe un <b>pensamiento</b> sobre qué le falta, elige una <b>acción</b> con una herramienta y recibe una <b>observación</b> con el resultado. Repite hasta tener lo necesario para responder. La ventaja para un investigador es que la traza queda escrita: puedes auditar por qué llegó a cada conclusión.</p>
+  <div class="wid" id="w-react">
+    <div class="wt"><i class="ti ti-route-2" aria-hidden="true"></i>Demo · Traza de un agente de investigación</div>
+    <div class="wd">Traza ilustrativa (no es una ejecución real) para la pregunta «¿Hay ensayos aleatorizados recientes sobre ejercicio y deterioro cognitivo leve?». Avanza paso a paso.</div>
+    <div class="row"><button class="btn" type="button" id="re-next"><i class="ti ti-player-track-next" aria-hidden="true"></i>Siguiente paso</button><button class="pill" type="button" id="re-reset">Reiniciar</button><span id="re-pos" style="font-size:13.5px;color:var(--muted)"></span></div>
+    <div id="re-out" aria-live="polite"></div>
+  </div>
+  <div class="think"><b><i class="ti ti-bulb" aria-hidden="true"></i>Para y piensa</b>
+    <p>En el paso 4 de la traza, el agente descarta una referencia. ¿Qué habría pasado sin la herramienta de verificación?</p>
+    <details><summary>Ver una respuesta</summary><p>La habría incluido: el modelo «recordaba» un ensayo plausible que no existe con esos datos. Las herramientas no solo amplían lo que el agente puede hacer, también le dan una forma de comprobarse. Diseña tus agentes para que verifiquen antes de afirmar.</p></details>
+  </div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Yao et al. (2023), <a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a>.</li>
+  </ul></div>
+</section>
+
+<section id="orquestacion">
+  <h2><span class="sn">5.3</span>Orquestación multiagente</h2>
+  <p>Las tareas grandes se reparten entre varios agentes especializados. Los patrones más habituales son:</p>
+  <table class="dt stack">
+    <thead><tr><th>Patrón</th><th>Cómo funciona</th><th>En el catálogo</th></tr></thead>
+    <tbody>
+      <tr><td>Cadena</td><td>La salida de un paso es la entrada del siguiente, con comprobaciones entre medias.</td><td>OrquestIA (esquema → figuras → redacción → revisión)</td></tr>
+      <tr><td>Paralelización</td><td>Varios agentes hacen la misma tarea o partes distintas a la vez, y se combinan.</td><td>PRISMIA (dos revisores), RefinIA (varias lentes)</td></tr>
+      <tr><td>Orquestador y trabajadores</td><td>Un agente planifica, reparte subtareas y une los resultados.</td><td>SinapsIA, CoScientIA</td></tr>
+      <tr><td>Evaluador y optimizador</td><td>Uno produce, otro critica con criterios, y se itera hasta cumplirlos.</td><td>ArbitrIA, Autoresearch2</td></tr>
+      <tr><td>Bucle de investigación</td><td>Pregunta, búsqueda, evidencia y nueva pregunta, con cada afirmación ligada a su fuente.</td><td>BuclIA, FronterIA</td></tr>
+    </tbody>
+  </table>
+  <div class="apply" style="margin-top:18px"><b>Aplicación en investigación</b>Simular la revisión por pares (editor más revisores con perfiles distintos) antes de enviar un artículo es uno de los usos multiagente más rentables: no sustituye a los revisores reales, pero anticipa sus objeciones.</div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Wu et al. (2023), <a href="https://arxiv.org/abs/2308.08155">AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation</a>.</li>
+  </ul></div>
+</section>
+
+<section id="evaluar">
+  <h2><span class="sn">5.4</span>Evaluar y gobernar agentes</h2>
+  <p>Un agente hace muchos pasos, y los errores se acumulan: si cada paso sale bien el 95 % de las veces, diez pasos seguidos solo salen todos bien en seis de cada diez ejecuciones. Además, un error temprano (una búsqueda mal planteada) se propaga a todo lo que viene detrás.</p>
+  <div class="wid" id="w-chain">
+    <div class="wt"><i class="ti ti-link" aria-hidden="true"></i>Demo · Cómo se acumulan los errores</div>
+    <div class="wd">Suponiendo pasos independientes. Un punto de control humano detecta y corrige los errores del tramo anterior con la eficacia indicada.</div>
+    <label for="ch-p">Fiabilidad de cada paso: <b id="ch-pv">95 %</b></label>
+    <input type="range" id="ch-p" min="80" max="99.5" step="0.5" value="95">
+    <label for="ch-n">Número de pasos: <b id="ch-nv">10</b></label>
+    <input type="range" id="ch-n" min="1" max="30" value="10">
+    <label for="ch-c">Puntos de control humano: <b id="ch-cv">0</b></label>
+    <input type="range" id="ch-c" min="0" max="5" value="0">
+    <label for="ch-e">Eficacia de cada control: <b id="ch-ev">80 %</b></label>
+    <input type="range" id="ch-e" min="0" max="100" step="5" value="80">
+    <div class="kv" style="margin-top:10px"><div>Ejecuciones sin ningún error<b id="ch-r1">—</b></div><div>Con los puntos de control<b id="ch-r2">—</b></div></div>
+    <div class="out" id="ch-note"></div>
+  </div>
+  <p>Gobernar un agente en investigación significa: limitar qué herramientas puede usar y qué puede escribir o enviar, fijar un presupuesto de pasos y de gasto, registrar la traza completa, poner revisiones humanas en los puntos donde un error sería caro y evaluar con un conjunto de tareas cuya respuesta ya conoces.</p>
+  <div class="think"><b><i class="ti ti-bulb" aria-hidden="true"></i>Para y piensa</b>
+    <p>Un agente redacta y envía por su cuenta un borrador de manuscrito a una revista. ¿Dónde está el problema?</p>
+    <details><summary>Ver una respuesta</summary><p>En que una acción irreversible con consecuencias para terceros quedó sin aprobación humana. La autoría y la responsabilidad del contenido siguen siendo de las personas firmantes: los agentes preparan, las personas deciden y firman. Ninguna app de este curso envía nada sin que tú lo hagas.</p></details>
+  </div>
+  <div class="key"><b>Idea clave</b>Cuanto más largo y autónomo es el flujo, más importa dónde pones los controles. Pon un control humano justo antes de cada paso caro o irreversible y valida el agente completo, no solo el modelo.</div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Kapoor et al. (2024), <a href="https://arxiv.org/abs/2407.01502">AI Agents That Matter</a>.</li>
+  </ul></div>
+</section>
+
+<section id="apps">
+  <h2><span class="sn">5.5</span>Apps del módulo</h2>
+  <p class="lead">Cuatro sistemas agénticos para investigar: bucle con evidencia trazable, asistente con herramientas y memoria, redacción multiagente y revisión por pares simulada.</p>
+  <div class="grid" id="modapps"></div>
+</section>
+
+<section id="resumen">
+  <h2>Resumen del módulo y del curso</h2>
+  <p>Un agente es un modelo con herramientas dentro de un bucle. Bien diseñado, busca, verifica y deja una traza auditable; mal gobernado, acumula errores con mucha seguridad. Elige el flujo más sencillo que funcione, da herramientas para comprobar y no solo para hacer, y pon a las personas en los puntos de decisión.</p>
+  <p>Has recorrido el camino completo: del token al enjambre de agentes. El siguiente paso es aplicarlo a un proyecto tuyo, y si quieres construir tu propia herramienta, el curso <a href="https://fborrasumh.github.io/pdi_ia2027/">Del prompt al DOI</a> te enseña a hacerlo y publicarla con DOI.</p>
+</section>
+<div class="pager" id="pager"></div>
+</div>
+</div>
+<footer id="foot"></footer>
+<script src="../assets/curso.js"></script>
+<script>
+{
+renderShared(5, '../');
+const $ = id => document.getElementById(id);
+const pc = x => (x * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' %';
+
+/* 1 · traza ReAct ilustrativa */
+const STEPS = [
+  ['Pensamiento', 'ti-bulb', 'Necesito ensayos aleatorizados de los últimos cinco años. Empiezo por PubMed con un filtro por tipo de publicación.'],
+  ['Acción', 'ti-search', 'buscar_pubmed("exercise AND mild cognitive impairment", tipo="Randomized Controlled Trial", desde=2021)'],
+  ['Observación', 'ti-eye', '37 resultados. Los cinco primeros incluyen dos ensayos de ejercicio aeróbico, uno de tai chi, uno de entrenamiento de fuerza y un protocolo sin resultados.'],
+  ['Pensamiento', 'ti-bulb', 'El protocolo no aporta resultados: lo descarto. Además recuerdo un ensayo grande de 2023 con 600 participantes; antes de citarlo debo comprobar que existe.'],
+  ['Acción', 'ti-certificate', 'verificar_crossref(título="Aerobic exercise in 600 adults with MCI…")'],
+  ['Observación', 'ti-eye', 'Sin coincidencias en Crossref ni en PubMed. La referencia no se puede verificar: queda excluida.'],
+  ['Pensamiento', 'ti-bulb', 'Tengo cuatro ensayos verificados. Extraigo para cada uno la muestra, la intervención y el resultado cognitivo principal, con la frase literal.'],
+  ['Acción', 'ti-table-export', 'extraer(resúmenes, campos=["n", "intervención", "resultado", "cita_literal"])'],
+  ['Respuesta', 'ti-flag', 'Sí: cuatro ensayos aleatorizados verificados (2021–2025), tabla con muestra, intervención y resultado, y una nota: una referencia que «recordaba» no existe y se descartó.']
+];
+let pos = 0;
+const drawRe = () => {
+  const box = document.createElement('div');
+  STEPS.slice(0, pos).forEach(([k, ic, t]) => {
+    const d = document.createElement('div'); d.className = 'out';
+    d.style.borderLeft = '4px solid ' + (k === 'Acción' ? 'var(--m5)' : k === 'Observación' ? 'var(--m2)' : k === 'Respuesta' ? 'var(--m1)' : '#cccbc6');
+    d.innerHTML = `<b><i class="ti ${ic}" aria-hidden="true"></i> ${k}</b>`;
+    const p = document.createElement('div'); p.style.cssText = 'margin-top:4px;font-size:14px' + (k === 'Acción' ? ';font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;overflow-wrap:anywhere' : '');
+    p.textContent = t; d.append(p); box.append(d);
+  });
+  $('re-out').replaceChildren(box);
+  $('re-pos').textContent = `Paso ${pos} de ${STEPS.length}`;
+  $('re-next').disabled = pos >= STEPS.length; $('re-next').style.opacity = pos >= STEPS.length ? .5 : 1;
+};
+$('re-next').addEventListener('click', () => { if (pos < STEPS.length) { pos++; drawRe(); } });
+$('re-reset').addEventListener('click', () => { pos = 0; drawRe(); });
+drawRe();
+
+/* 2 · acumulación de errores con puntos de control */
+const drawCh = () => {
+  const p = +$('ch-p').value / 100, n = +$('ch-n').value, c = Math.min(+$('ch-c').value, n), e = +$('ch-e').value / 100;
+  $('ch-pv').textContent = pc(p); $('ch-nv').textContent = n; $('ch-cv').textContent = c; $('ch-ev').textContent = pc(e);
+  const raw = p ** n;
+  // con c controles el flujo se divide en c+1 tramos; al final de cada tramo (salvo el último) un error del tramo se corrige con probabilidad e
+  const seg = Array.from({ length: c + 1 }, (_, i) => Math.floor(n / (c + 1)) + (i < n % (c + 1) ? 1 : 0));
+  const ok = seg.reduce((acc, s, i) => { const q = p ** s; return acc * (i < c ? q + (1 - q) * e : q); }, 1);
+  $('ch-r1').textContent = pc(raw); $('ch-r2').textContent = c ? pc(ok) : '—';
+  $('ch-note').textContent = `Sin controles, ${pc(1 - raw)} de las ejecuciones contienen al menos un error.` + (c ? ` Con ${c} control${c > 1 ? 'es' : ''} el resultado final es correcto en el ${pc(ok)} de los casos. El último tramo queda sin revisar: coloca un control al final si el resultado va a publicarse.` : ' Añade puntos de control para ver cómo mejora.');
+};
+['ch-p', 'ch-n', 'ch-c', 'ch-e'].forEach(id => $(id).addEventListener('input', drawCh));
+drawCh();
+}
+</script>
+</body>
+</html>

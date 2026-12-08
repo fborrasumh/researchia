@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 2 · De modelos a herramientas · ResearchIA</title>
+<meta name="claude:search" content="Segundo módulo de un curso sobre modelos de lenguaje para investigar: post-entrenamiento, técnicas de prompting, modelos que razonan, cómo elegir y evaluar un modelo y cómo obtener una clave de API. Incluye un constructor de prompts, un simulador de voto por mayoría y un asistente para elegir modelo.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/curso.css">
+</head>
+<body style="--c:var(--m2)">
+<header class="hero mh"><div class="in">
+  <div class="crumb"><a href="../index.html">ResearchIA</a> › Módulo 2 de 5</div>
+  <h1>De modelos a herramientas</h1>
+  <p class="sub">Un modelo base solo continúa texto. Veremos cómo se convierte en un asistente que obedece, cómo pedirle las cosas para que acierte y cómo elegir el modelo que tu tarea necesita, sin pagar de más.</p>
+  <div class="ctas"><a class="cta" href="#postentrenamiento">Empezar <i class="ti ti-arrow-down" aria-hidden="true"></i></a><a class="cta ghost" href="#clave">Conseguir mi clave</a></div>
+</div></header>
+<nav class="top" id="nav" aria-label="Módulos"></nav>
+
+<div class="layout">
+<aside class="side" id="side" aria-label="Índice del módulo"></aside>
+<div class="content">
+
+<section id="intro">
+  <p>En el módulo 1 vimos un predictor de texto. Si le escribes «Resume este artículo», un modelo base puede continuar con «…y entrégalo el lunes», porque eso también es texto plausible. Entre ese predictor y el asistente que usas cada día hay una segunda fase de entrenamiento, y entre tu pregunta y una buena respuesta hay una forma de preguntar.</p>
+  <h3>Al terminar este módulo podrás</h3>
+  <div class="objs">
+    <div class="obj"><span class="n">1</span><p>Distinguir preentrenamiento, ajuste con instrucciones y alineamiento con preferencias (RLHF, DPO).</p></div>
+    <div class="obj"><span class="n">2</span><p>Escribir prompts con rol, contexto, ejemplos, formato de salida y criterios explícitos.</p></div>
+    <div class="obj"><span class="n">3</span><p>Decidir cuándo merece la pena un modelo razonador o varias ejecuciones con voto.</p></div>
+    <div class="obj"><span class="n">4</span><p>Elegir un modelo por tarea, coste y privacidad, y evaluarlo con tus propios casos.</p></div>
+    <div class="obj"><span class="n">5</span><p>Conseguir y custodiar una clave de API de OpenAI, Gemini o Claude.</p></div>
+  </div>
+</section>
+
+<section id="postentrenamiento">
+  <h2><span class="sn">2.1</span>Post-entrenamiento</h2>
+  <p>Tras el <b>preentrenamiento</b> con billones de tokens, el modelo pasa por un <b>ajuste supervisado con instrucciones</b> (SFT): miles de ejemplos de pregunta y respuesta escritos por personas le enseñan el formato de conversación y a cumplir encargos.</p>
+  <p>Después viene el <b>alineamiento con preferencias</b>. En el RLHF, personas comparan pares de respuestas, se entrena un modelo que predice cuál preferirían y el asistente se optimiza para agradar a ese juez. El método DPO consigue algo parecido optimizando directamente sobre las comparaciones, sin el juez intermedio. Así se obtienen respuestas más útiles, más seguras y con un estilo reconocible.</p>
+  <div class="apply"><b>Aplicación en investigación</b>El alineamiento explica dos sesgos que te afectan: la <b>complacencia</b> (el modelo tiende a darte la razón y a valorar bien tu borrador) y la <b>respuesta con aplomo</b> aunque no sepa. Pide explícitamente críticas, contraargumentos y que diga «no consta» cuando no tenga base.</div>
+  <div class="think"><b><i class="ti ti-bulb" aria-hidden="true"></i>Para y piensa</b>
+    <p>Pides a un asistente que evalúe tu manuscrito y responde que es «sólido y bien estructurado». ¿Cuánto vale esa opinión?</p>
+    <details><summary>Ver una respuesta</summary><p>Poco por sí sola: el entrenamiento con preferencias premia las respuestas amables. Dale un rol exigente («revisor 2 de una revista de primer cuartil»), una rúbrica con criterios y la instrucción de listar como mínimo cinco debilidades con su ubicación. ArbitrIA y RefinIA están construidas así.</p></details>
+  </div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Ouyang et al. (2022), <a href="https://arxiv.org/abs/2203.02155">Training language models to follow instructions with human feedback</a>.</li>
+    <li>Rafailov et al. (2023), <a href="https://arxiv.org/abs/2305.18290">Direct Preference Optimization</a>.</li>
+    <li>Sharma et al. (2023), <a href="https://arxiv.org/abs/2310.13548">Towards Understanding Sycophancy in Language Models</a>.</li>
+  </ul></div>
+</section>
+
+<section id="prompting">
+  <h2><span class="sn">2.2</span>Prompting: de cero ejemplos a la cadena de pensamiento</h2>
+  <p>Un buen prompt se parece a un buen encargo a un becario brillante que no conoce tu proyecto: quién es, qué contexto necesita, qué tiene que hacer, con qué criterios y en qué formato debe devolverlo.</p>
+  <ul>
+    <li><b>Cero ejemplos (zero-shot):</b> solo la instrucción. Rápido, pero el modelo interpreta los criterios a su manera.</li>
+    <li><b>Pocos ejemplos (few-shot):</b> dos a cinco casos resueltos. Fijan el criterio y el formato mejor que cualquier explicación.</li>
+    <li><b>Cadena de pensamiento:</b> pedir que razone paso a paso antes de responder mejora las tareas de varios pasos.</li>
+    <li><b>Salida estructurada:</b> pedir JSON o una tabla con campos fijos hace que la respuesta se pueda analizar con código.</li>
+  </ul>
+  <div class="wid" id="w-prompt">
+    <div class="wt"><i class="ti ti-tool" aria-hidden="true"></i>Demo · Constructor de prompts de investigación</div>
+    <div class="wd">Elige una tarea y activa los componentes. Observa cómo cambia el encargo; luego cópialo y pruébalo en cualquier asistente.</div>
+    <label for="p-task">Tarea</label>
+    <select id="p-task"></select>
+    <div class="row" id="p-opts"></div>
+    <div class="out" id="p-out" style="white-space:pre-wrap;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace" aria-live="polite"></div>
+    <div class="row"><button class="btn" type="button" id="p-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copiar prompt</button><span id="p-msg" style="font-size:13.5px;color:var(--muted)"></span></div>
+  </div>
+  <div class="key"><b>Idea clave</b>Los ejemplos resueltos y los criterios explícitos son lo que más mejora la consistencia. Guarda tus prompts como guardas un protocolo: con versión y fecha, porque forman parte del método.</div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Brown et al. (2020), <a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a>.</li>
+    <li>Wei et al. (2022), <a href="https://arxiv.org/abs/2201.11903">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a>.</li>
+    <li>Guía de prompting de Anthropic: <a href="https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview">Prompt engineering overview</a>.</li>
+  </ul></div>
+</section>
+
+<section id="razonamiento">
+  <h2><span class="sn">2.3</span>Modelos que razonan</h2>
+  <p>Los <b>modelos razonadores</b> están entrenados para generar una larga reflexión interna antes de responder: prueban caminos, se corrigen y verifican. Rinden mucho mejor en matemáticas, lógica, código y problemas con varios pasos, a cambio de más tiempo y más tokens (que también pagas).</p>
+  <p>Otra técnica clásica es la <b>autoconsistencia</b>: ejecutar la misma pregunta varias veces y quedarse con la respuesta mayoritaria. Funciona porque los errores tienden a dispersarse y los aciertos a coincidir, siempre que cada ejecución acierte más de la mitad de las veces.</p>
+  <div class="wid" id="w-vote">
+    <div class="wt"><i class="ti ti-checks" aria-hidden="true"></i>Demo · ¿Cuánto mejora votar?</div>
+    <div class="wd">Probabilidad exacta de que la mayoría acierte (modelo binomial, suponiendo ejecuciones independientes).</div>
+    <label for="v-p">Acierto de una ejecución: <b id="v-pv">70 %</b></label>
+    <input type="range" id="v-p" min="30" max="95" value="70">
+    <label for="v-n">Número de ejecuciones (impar): <b id="v-nv">5</b></label>
+    <input type="range" id="v-n" min="1" max="15" step="2" value="5">
+    <div class="kv" style="margin-top:10px"><div>Acierto con una ejecución<b id="v-r1">—</b></div><div>Acierto por mayoría<b id="v-r2">—</b></div><div>Coste relativo<b id="v-r3">—</b></div></div>
+    <div class="out" id="v-note"></div>
+  </div>
+  <div class="think"><b><i class="ti ti-bulb" aria-hidden="true"></i>Para y piensa</b>
+    <p>¿Por qué el supuesto de independencia es optimista cuando repites la consulta con el mismo modelo?</p>
+    <details><summary>Ver una respuesta</summary><p>Porque el mismo modelo comete los mismos errores sistemáticos: si malinterpreta un criterio, lo hará en casi todas las ejecuciones. Votar entre modelos de proveedores distintos reduce esa correlación, y es la idea de PRISMIA, que verás en el módulo 3.</p></details>
+  </div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Wang et al. (2023), <a href="https://arxiv.org/abs/2203.11171">Self-Consistency Improves Chain of Thought Reasoning in Language Models</a>.</li>
+  </ul></div>
+</section>
+
+<section id="elegir">
+  <h2><span class="sn">2.4</span>Elegir y evaluar modelos</h2>
+  <p>No hay un mejor modelo, hay un modelo adecuado para cada tarea. Los proveedores ofrecen escalones: modelos pequeños y baratos para clasificar o extraer en volumen, modelos intermedios para redactar y resumir, y modelos punteros o razonadores para tareas difíciles. La diferencia de precio entre escalones puede ser de diez a cincuenta veces.</p>
+  <p>Las clasificaciones públicas (benchmarks, rankings por votación) orientan, pero no sustituyen a la prueba con tus casos. La receta es sencilla: reúne de 20 a 50 ejemplos reales con la respuesta correcta, pásalos por dos o tres modelos y compara acierto, coste y tiempo.</p>
+  <div class="wid" id="w-choose">
+    <div class="wt"><i class="ti ti-stairs" aria-hidden="true"></i>Demo · ¿Qué escalón de modelo necesito?</div>
+    <div class="wd">Responde a cuatro preguntas sobre tu tarea.</div>
+    <div id="ch-q"></div>
+    <div class="out" id="ch-out" aria-live="polite"></div>
+  </div>
+  <div class="apply"><b>Aplicación en investigación</b>Un modelo de un juez de IA que puntúa artículos o respuestas con una rúbrica (como hace Kuratia) es útil, pero tiene sesgos propios: favorece textos largos, su propio estilo y la primera opción que lee. Valídalo con una muestra puntuada por personas antes de usarlo.</div>
+  <div class="res"><b>Recursos</b><ul>
+    <li>Liang et al. (2022), <a href="https://arxiv.org/abs/2211.09110">Holistic Evaluation of Language Models (HELM)</a>.</li>
+    <li>Zheng et al. (2023), <a href="https://arxiv.org/abs/2306.05685">Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</a>.</li>
+    <li><a href="https://lmarena.ai/">LMArena</a>: ranking de modelos por votación a ciegas.</li>
+  </ul></div>
+</section>
+
+<section id="clave">
+  <h2><span class="sn">2.5</span>Tu clave de IA</h2>
+  <p>Las apps del curso no tienen servidor: tu navegador habla directamente con el proveedor usando tu <b>clave de API</b>, una contraseña larga que identifica tu cuenta y a la que se cargan los tokens que gastes. Pagas solo lo que usas, sin suscripción.</p>
+  <div class="cols">
+    <div class="box"><h3><i class="ti ti-brand-openai" aria-hidden="true"></i>OpenAI</h3><ol><li>Crea una cuenta en <a href="https://platform.openai.com/">platform.openai.com</a>.</li><li>Añade saldo en Billing (unos euros bastan).</li><li>Crea la clave en <a href="https://platform.openai.com/api-keys">API keys</a>; empieza por <code>sk-</code>.</li></ol></div>
+    <div class="box"><h3><i class="ti ti-brand-google" aria-hidden="true"></i>Google Gemini</h3><ol><li>Entra en <a href="https://aistudio.google.com/apikey">Google AI Studio</a> con tu cuenta de Google.</li><li>Pulsa «Create API key»; empieza por <code>AIza</code>.</li><li>Tiene un nivel gratuito con límites; para datos sensibles, activa la facturación.</li></ol></div>
+    <div class="box"><h3><i class="ti ti-message-chatbot" aria-hidden="true"></i>Anthropic Claude</h3><ol><li>Crea una cuenta en <a href="https://console.anthropic.com/">console.anthropic.com</a>.</li><li>Compra créditos en Billing.</li><li>Crea la clave en API keys; empieza por <code>sk-ant-</code>.</li></ol></div>
+  </div>
+  <div class="box" style="margin-top:16px;border-left:4px solid #c2186b">
+    <h3><i class="ti ti-shield-check" aria-hidden="true"></i>Custodia tu clave</h3>
+    <ul><li>Fija un límite de gasto mensual en el panel del proveedor.</li><li>No la compartas ni la pegues en documentos, correos o repositorios.</li><li>Si sospechas que se ha filtrado, revócala y crea otra: tarda un minuto.</li><li>Las apps del curso la guardan solo en tu navegador. Con versión gratuita, algunos proveedores pueden usar tus datos para entrenar: revisa sus condiciones antes de enviar material sensible.</li></ul>
+  </div>
+</section>
+
+<section id="apps">
+  <h2><span class="sn">2.6</span>Apps del módulo</h2>
+  <p class="lead">Tres apps que muestran prompting avanzado en acción: lentes de lectura por roles, deliberación entre perspectivas y un juez con rúbrica.</p>
+  <div class="grid" id="modapps"></div>
+</section>
+
+<section id="resumen">
+  <h2>Resumen del módulo</h2>
+  <p>El asistente es un predictor de texto pulido con instrucciones y preferencias humanas, lo que le da utilidad y también complacencia. Tu herramienta para dirigirlo es el prompt: rol, contexto, criterios, ejemplos y formato. Elige el escalón de modelo por tarea y compruébalo con tus propios casos antes de confiar en él.</p>
+  <p>En el módulo 3 damos el salto del chat al trabajo de investigación serio: APIs, validación como instrumento de medida y reproducibilidad.</p>
+</section>
+<div class="pager" id="pager"></div>
+</div>
+</div>
+<footer id="foot"></footer>
+<script src="../assets/curso.js"></script>
+<script>
+{
+renderShared(2, '../');
+const $ = id => document.getElementById(id);
+const pct = x => (x * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' %';
+
+/* 1 · constructor de prompts */
+const TASKS = [
+  { t:'Clasificar resúmenes por diseño de estudio', base:'Clasifica el siguiente resumen según su diseño de estudio.', rol:'Eres un epidemiólogo con experiencia en revisiones sistemáticas.', ctx:'Los resúmenes proceden de una búsqueda en PubMed sobre actividad física en mayores de 65 años.', crit:'Categorías permitidas: ensayo aleatorizado, cohorte, casos y controles, transversal, revisión, otro. Si el resumen no permite decidir, responde «indeterminado».', ej:'Ejemplo 1 · «Asignamos aleatoriamente a 120 participantes…» → ensayo aleatorizado\nEjemplo 2 · «Seguimos durante 10 años a 4.300 adultos…» → cohorte', fmt:'Devuelve solo JSON: {"diseño": "...", "frase_clave": "cita literal del resumen que justifica la decisión"}', cot:'Antes de responder, identifica en el resumen quién asigna la exposición y si hay seguimiento temporal.' },
+  { t:'Codificar respuestas abiertas de una encuesta', base:'Asigna uno o varios códigos a cada respuesta abierta.', rol:'Eres una socióloga experta en análisis temático.', ctx:'Respuestas a la pregunta «¿Qué es lo que más le preocupa de su barrio?» en una encuesta municipal.', crit:'Libro de códigos: SEG (seguridad), LIMP (limpieza), TRANS (transporte), VIV (vivienda), RUIDO, OTRO. Usa OTRO solo si ningún código encaja.', ej:'Ejemplo 1 · «Por la noche da miedo volver andando» → SEG\nEjemplo 2 · «El autobús pasa cada 40 minutos y los alquileres no paran de subir» → TRANS, VIV', fmt:'Devuelve una tabla con columnas: id, códigos, fragmento que justifica cada código.', cot:'Para cada respuesta, separa primero las ideas distintas que contiene y codifica cada una.' },
+  { t:'Extraer datos de un artículo experimental', base:'Extrae los datos principales del artículo.', rol:'Eres un ingeniero de materiales que prepara una base de datos de ensayos.', ctx:'Artículos sobre resistencia a la compresión de hormigones con áridos reciclados.', crit:'Extrae solo valores que aparezcan literalmente en el texto o las tablas. Si un dato no consta, escribe null; no lo estimes.', ej:'Ejemplo · «la resistencia media a 28 días fue de 34,2 MPa (DE 1,8)» → {"edad_dias": 28, "media_MPa": 34.2, "de_MPa": 1.8}', fmt:'Devuelve JSON con los campos: porcentaje_reciclado, edad_dias, media_MPa, de_MPa, n_probetas, pagina.', cot:'Localiza primero la tabla de resultados y compara con lo que dice el texto; si discrepan, indícalo.' }
+];
+const OPTS = [['rol','Rol'],['ctx','Contexto'],['crit','Criterios'],['ej','Ejemplos (few-shot)'],['cot','Razonar paso a paso'],['fmt','Formato de salida']];
+const on = new Set(['crit']);
+$('p-task').innerHTML = TASKS.map((t, i) => `<option value="${i}">${t.t}</option>`).join('');
+const drawP = () => {
+  const t = TASKS[+$('p-task').value];
+  $('p-opts').innerHTML = OPTS.map(([k, l]) => `<button type="button" class="pill${on.has(k) ? ' on' : ''}" data-k="${k}" aria-pressed="${on.has(k)}">${l}</button>`).join('');
+  const parts = [];
+  if (on.has('rol')) parts.push(t.rol);
+  if (on.has('ctx')) parts.push('Contexto: ' + t.ctx);
+  parts.push('Tarea: ' + t.base);
+  if (on.has('crit')) parts.push('Criterios: ' + t.crit);
+  if (on.has('ej')) parts.push(t.ej);
+  if (on.has('cot')) parts.push(t.cot);
+  if (on.has('fmt')) parts.push(t.fmt);
+  parts.push('Texto:\n<<pega aquí tu texto>>');
+  $('p-out').textContent = parts.join('\n\n');
+  $('p-msg').textContent = `${on.size} de ${OPTS.length} componentes activados`;
+};
+$('p-opts').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; on.has(b.dataset.k) ? on.delete(b.dataset.k) : on.add(b.dataset.k); drawP(); });
+$('p-task').addEventListener('change', drawP);
+$('p-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('p-out').textContent); $('p-msg').textContent = 'Copiado.'; } catch (e) { $('p-msg').textContent = 'No se pudo copiar: selecciona el texto y cópialo a mano.'; } });
+drawP();
+
+/* 2 · voto por mayoría (binomial exacta) */
+const C = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
+const drawV = () => {
+  const p = +$('v-p').value / 100, n = +$('v-n').value;
+  $('v-pv').textContent = pct(p); $('v-nv').textContent = n;
+  let m = 0; for (let k = Math.floor(n / 2) + 1; k <= n; k++) m += C(n, k) * p ** k * (1 - p) ** (n - k);
+  $('v-r1').textContent = pct(p); $('v-r2').textContent = pct(m); $('v-r3').textContent = '×' + n;
+  $('v-note').textContent = p < .5 ? 'Si cada ejecución acierta menos de la mitad de las veces, votar empeora el resultado: la mayoría converge en el error.' : p === .5 ? 'Con un 50 % de acierto, votar no cambia nada.' : `Con ${n} ejecuciones ganas ${((m - p) * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 })} puntos a cambio de multiplicar el coste por ${n}. Si los errores están correlacionados, la ganancia real será menor.`;
+};
+['v-p', 'v-n'].forEach(id => $(id).addEventListener('input', drawV));
+drawV();
+
+/* 3 · asistente de elección de modelo */
+const Q = [
+  ['vol', '¿Cuántos elementos vas a procesar?', [['Pocos (menos de 50)', 0], ['Cientos', 1], ['Miles o más', 2]]],
+  ['dif', '¿Qué exige la tarea?', [['Clasificar o extraer con criterios claros', 0], ['Redactar, resumir o comparar', 1], ['Razonar en varios pasos, calcular o programar', 2]]],
+  ['err', '¿Cuánto cuesta un error?', [['Poco: lo reviso después', 0], ['Bastante: entra en un análisis', 1], ['Mucho: decisión clínica, legal o publicación', 2]]],
+  ['dat', '¿Hay datos personales o confidenciales?', [['No', 0], ['Sí, pero anonimizados', 1], ['Sí, sin anonimizar', 2]]]
+];
+const A = { vol:0, dif:0, err:0, dat:0 };
+const drawC = () => {
+  $('ch-q').innerHTML = Q.map(([k, q, os]) => `<div style="margin-bottom:10px"><label>${q}</label><div>${os.map(([l, v]) => `<button type="button" class="pill${A[k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div></div>`).join('');
+  let msg;
+  if (A.dat === 2) msg = 'Antes de elegir modelo: anonimiza los datos o usa un servicio con acuerdo de tratamiento de datos de tu institución. No envíes datos personales identificables con una clave personal.';
+  else {
+    const tier = A.dif === 2 || A.err === 2 ? (A.vol === 2 ? 'Razonador para un piloto y validación; luego prueba si un modelo intermedio rinde igual en tu muestra, porque a esa escala el coste se dispara.' : 'Modelo puntero o razonador. Merece la pena pagar más por cada respuesta.')
+      : A.dif === 1 ? 'Modelo intermedio: buen equilibrio para redactar y resumir.'
+      : A.vol >= 1 ? 'Modelo pequeño y rápido: clasificar o extraer con criterios claros no necesita más, y a esta escala ahorrarás mucho.' : 'Cualquier escalón sirve; empieza por el pequeño y sube solo si falla.';
+    const val = A.err >= 1 ? ' Valida con 30–50 casos resueltos por personas antes de usar los resultados y considera dos modelos de proveedores distintos con árbitro.' : ' Revisa una muestra de las respuestas.';
+    msg = tier + val + (A.dat === 1 ? ' Comprueba que la anonimización resiste: nombres de lugares y fechas pueden reidentificar.' : '');
+  }
+  $('ch-out').textContent = msg;
+};
+$('ch-q').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { A[b.dataset.k] = +b.dataset.v; drawC(); } });
+drawC();
+}
+</script>
+</body>
+</html>
